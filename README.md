@@ -31,6 +31,38 @@ The project is intentionally designed to showcase:
 - governed release behavior
 - identity-provider / service-provider style integration patterns
 
+## Architecture at a glance
+
+```mermaid
+flowchart TD
+    A[Caller and bearer token] --> B[Identity verification]
+    B --> C[Role and permission context]
+    C --> D{Policy evaluation}
+    D -->|Ambiguous| E[Clarify]
+    D -->|Denied| F[Refuse]
+    D -->|Approval needed| G[Human review queue]
+    D -->|Allowed| H[Classification-aware retrieval]
+    H --> I[Permission-scoped tools]
+    I --> J[Release decision]
+    J --> K[Approved or fallback]
+    E --> L[Audit and metrics]
+    F --> L
+    G --> L
+    K --> L
+```
+
+### Security review boundaries
+
+| Boundary | Demonstrated mechanism | Production acceptance requirement |
+| --- | --- | --- |
+| Identity | Signed demo tokens | External issuer, audience validation, key rotation and disabled demo issuance |
+| Retrieval | Classification-aware filtering | Tenant isolation and adversarial authorization tests |
+| Tools | Permission-scoped adapters | Downstream authorization, idempotency and scoped credentials |
+| Human review | Persisted review queue | Approval expiry, separation of duties and replay protection |
+| Audit | SQLite records and metrics | Restricted access, retention policy and tamper-evident export |
+
+These are architecture review targets, not claims that the production controls have been implemented. Start with the five documented decision scenarios below; inspect the trace and review state rather than judging only the response text.
+
 ## What this repository does
 
 Identity-Aware Agent Gateway sits between an upstream AI request and the final response.
